@@ -23,3 +23,4 @@ TypeScript is the only development dependency.
     npm install
     npm run build
     npm test
+Canary note.
