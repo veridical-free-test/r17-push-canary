@@ -53,7 +53,7 @@ export function backoffDelay(attempt: number, options: BackoffOptions = defaultB
 /** The longest a caller can wait in total across the given number of retries, without jitter. */
 export function totalDelayMs(retries: number, options: BackoffOptions = defaultBackoff): number {
   let total = 0;
-  for (let attempt = 1; attempt <= retries + 1; attempt += 1) {
+  for (let attempt = 1; attempt <= retries; attempt += 1) {
     total += backoffDelay(attempt, { ...options, jitter: "none" });
   }
   return total;
