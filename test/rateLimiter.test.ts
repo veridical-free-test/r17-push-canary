@@ -23,3 +23,14 @@ test("prune drops only full buckets", () => {
   assert.equal(limiter.prune(), 1);
   assert.equal(limiter.trackedKeys, 1);
 });
+
+test("acquire waits for the refill and refuses a wait that is too long", async () => {
+  const clock = new ManualClock();
+  const limiter = new RateLimiter({ capacity: 2, refillPerSecond: 1, clock });
+  await limiter.acquire("x", 2);
+  await assert.rejects(limiter.acquire("x", 2, 1000), /rate limited for 2000 ms/);
+  const waiting = limiter.acquire("x", 1);
+  clock.advance(1000);
+  await waiting;
+  assert.equal(limiter.tryAcquire("x"), false);
+});

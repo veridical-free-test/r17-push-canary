@@ -47,6 +47,24 @@ export class RateLimiter {
     return Math.ceil((cost - bucket.tokens) / this.refillPerMs);
   }
 
+  /**
+   * Waits until a request of this cost is allowed, then takes its tokens.
+   * Rejects when the wait would be longer than maxWaitMs.
+   */
+  acquire(key: string, cost = 1, maxWaitMs = Infinity): Promise<void> {
+    if (this.tryAcquire(key, cost)) return Promise.resolve();
+    const waitMs = this.retryAfterMs(key, cost);
+    if (waitMs > maxWaitMs) {
+      return Promise.reject(new Error(`rate limited for ${waitMs} ms`));
+    }
+    return new Promise((resolve) => {
+      this.clock.setTimer(() => {
+        this.tryAcquire(key, cost);
+        resolve();
+      }, waitMs);
+    });
+  }
+
   /** Drops buckets that have refilled completely. Returns how many were dropped. */
   prune(): number {
     let dropped = 0;
