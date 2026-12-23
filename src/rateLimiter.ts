@@ -55,7 +55,8 @@ export class RateLimiter {
     const deadline = this.clock.now() + maxWaitMs;
     // Another caller may take the tokens while this one waits, so ask again after every wait.
     while (!this.tryAcquire(key, cost)) {
-      const waitMs = this.retryAfterMs(key, cost);
+      // The clock may have moved since the check above, so never wait or refuse with 0 ms.
+      const waitMs = Math.max(1, this.retryAfterMs(key, cost));
       if (this.clock.now() + waitMs > deadline) {
         throw new Error(`rate limited for ${waitMs} ms`);
       }
