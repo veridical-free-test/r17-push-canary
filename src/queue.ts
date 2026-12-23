@@ -67,6 +67,28 @@ export class JobQueue<T> {
     return [...this.dead];
   }
 
+  /** Puts a dead letter back in the queue, with a fresh set of attempts. */
+  retryDead(id: number): boolean {
+    const job = this.dead.find((entry) => entry.id === id);
+    if (job === undefined) return false;
+    job.attempts = 0;
+    job.readyAt = this.clock.now();
+    this.pending.push(job);
+    return true;
+  }
+
+  /** Runs until the queue is empty. Resolves with the totals of every run. */
+  async drain(): Promise<RunSummary> {
+    const total: RunSummary = { succeeded: 0, retried: 0, failed: 0 };
+    while (this.pending.length > 0) {
+      const summary = await this.runDue();
+      total.succeeded += summary.succeeded;
+      total.retried += summary.retried;
+      total.failed += summary.failed;
+    }
+    return total;
+  }
+
   nextReadyAt(): number | undefined {
     if (this.pending.length === 0) return undefined;
     return Math.min(...this.pending.map((job) => job.readyAt));
