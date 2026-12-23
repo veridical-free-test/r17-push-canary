@@ -59,6 +59,19 @@ export class JobQueue<T> {
     return true;
   }
 
+  /** Cancels every waiting job whose payload matches. Returns how many were cancelled. */
+  cancelWhere(matches: (payload: T) => boolean): number {
+    let cancelled = 0;
+    for (let i = 0; i < this.pending.length; i += 1) {
+      const job = this.pending[i];
+      if (job !== undefined && matches(job.payload)) {
+        this.pending.splice(i, 1);
+        cancelled += 1;
+      }
+    }
+    return cancelled;
+  }
+
   get size(): number {
     return this.pending.length;
   }
@@ -69,9 +82,12 @@ export class JobQueue<T> {
 
   /** Puts a dead letter back in the queue, with a fresh set of attempts. */
   retryDead(id: number): boolean {
-    const job = this.dead.find((entry) => entry.id === id);
+    const index = this.dead.findIndex((entry) => entry.id === id);
+    if (index === -1) return false;
+    const [job] = this.dead.splice(index, 1);
     if (job === undefined) return false;
     job.attempts = 0;
+    job.lastError = undefined;
     job.readyAt = this.clock.now();
     this.pending.push(job);
     return true;
