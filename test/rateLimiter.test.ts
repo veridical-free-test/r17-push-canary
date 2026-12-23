@@ -34,3 +34,18 @@ test("acquire waits for the refill and refuses a wait that is too long", async (
   await waiting;
   assert.equal(limiter.tryAcquire("x"), false);
 });
+
+test("two waiters for one key get one token each, one after the other", async () => {
+  const clock = new ManualClock();
+  const limiter = new RateLimiter({ capacity: 1, refillPerSecond: 1, clock });
+  await limiter.acquire("x");
+  let done = 0;
+  const first = limiter.acquire("x").then(() => (done += 1));
+  const second = limiter.acquire("x").then(() => (done += 1));
+  clock.advance(1000);
+  await first;
+  assert.equal(done, 1);
+  clock.advance(1000);
+  await second;
+  assert.equal(done, 2);
+});
