@@ -26,3 +26,18 @@ test("reports errors and keeps the schedule", () => {
   assert.deepEqual(failures, ["broken", "broken"]);
   assert.ok(scheduler.cancel("broken"));
 });
+
+test("a held task waits only the time it had left", () => {
+  const clock = new ManualClock();
+  const scheduler = new Scheduler({ clock });
+  const log: number[] = [];
+  scheduler.once("report", 20, () => void log.push(clock.now()));
+  clock.advance(5);
+  assert.ok(scheduler.pause("report"));
+  clock.advance(100);
+  assert.deepEqual(log, []);
+  assert.ok(scheduler.resume("report"));
+  clock.advance(15);
+  assert.deepEqual(log, [120]);
+  assert.equal(scheduler.resume("report"), false);
+});
