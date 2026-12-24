@@ -59,7 +59,7 @@ export class Scheduler {
   pause(name: string): boolean {
     const entry = this.entries.get(name);
     if (entry === undefined) return false;
-    const leftMs = entry.dueAt - this.clock.now();
+    const leftMs = Math.max(0, entry.dueAt - this.clock.now());
     this.cancel(name);
     this.paused.set(name, { ...entry, leftMs });
     return true;
@@ -82,22 +82,25 @@ export class Scheduler {
     return true;
   }
 
+  /** Drops a task, also one that is held. */
   cancel(name: string): boolean {
+    const wasHeld = this.paused.delete(name);
     const handle = this.timers.get(name);
-    if (handle === undefined) return false;
+    if (handle === undefined) return wasHeld;
     this.clock.clearTimer(handle);
     this.timers.delete(name);
     this.entries.delete(name);
     return true;
   }
 
+  /** Drops every task, also those that are held. */
   stop(): void {
-    for (const name of [...this.timers.keys()]) {
+    for (const name of [...this.timers.keys(), ...this.paused.keys()]) {
       this.cancel(name);
     }
   }
 
-  /** The names of the tasks that have a running timer, in the order they were added. */
+  /** The names of the tasks that have a running timer, in order. */
   get scheduled(): string[] {
     return [...this.timers.keys()].sort();
   }

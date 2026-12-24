@@ -60,3 +60,31 @@ test("holding or resuming an unknown task changes nothing", () => {
   assert.equal(scheduler.resume("missing"), false);
   assert.deepEqual(scheduler.scheduled, []);
 });
+
+test("a cancelled or replaced task does not come back", () => {
+  const clock = new ManualClock();
+  const scheduler = new Scheduler({ clock });
+  const log: string[] = [];
+  scheduler.once("report", 20, () => void log.push("old"));
+  scheduler.pause("report");
+  assert.ok(scheduler.cancel("report"));
+  assert.equal(scheduler.resume("report"), false);
+  scheduler.once("report", 20, () => void log.push("old"));
+  scheduler.pause("report");
+  scheduler.once("report", 5, () => void log.push("new"));
+  assert.equal(scheduler.resume("report"), false);
+  clock.advance(50);
+  assert.deepEqual(log, ["new"]);
+});
+
+test("stop drops the held tasks too", () => {
+  const clock = new ManualClock();
+  const scheduler = new Scheduler({ clock });
+  const log: number[] = [];
+  scheduler.every("tick", 10, () => void log.push(clock.now()));
+  scheduler.pause("tick");
+  scheduler.stop();
+  assert.equal(scheduler.resume("tick"), false);
+  clock.advance(50);
+  assert.deepEqual(log, []);
+});
