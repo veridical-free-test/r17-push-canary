@@ -53,3 +53,10 @@ test("a held repeating task keeps repeating", () => {
   clock.advance(26);
   assert.deepEqual(log, [10, 20, 30]);
 });
+
+test("holding or resuming an unknown task changes nothing", () => {
+  const scheduler = new Scheduler({ clock: new ManualClock() });
+  assert.equal(scheduler.pause("missing"), false);
+  assert.equal(scheduler.resume("missing"), false);
+  assert.deepEqual(scheduler.scheduled, []);
+});

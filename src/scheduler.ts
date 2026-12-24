@@ -97,6 +97,7 @@ export class Scheduler {
     }
   }
 
+  /** The names of the tasks that have a running timer, in order. */
   get scheduled(): string[] {
     return [...this.timers.keys()].sort();
   }
