@@ -3,6 +3,7 @@ export {
   backoffDelay,
   defaultBackoff,
   resolveBackoff,
+  retryAfterDelay,
   type BackoffOptions,
   type Jitter,
 } from "./backoff.js";
