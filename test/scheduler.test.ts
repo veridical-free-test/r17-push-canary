@@ -41,3 +41,15 @@ test("a held task waits only the time it had left", () => {
   assert.deepEqual(log, [120]);
   assert.equal(scheduler.resume("report"), false);
 });
+
+test("a held repeating task keeps repeating", () => {
+  const clock = new ManualClock();
+  const scheduler = new Scheduler({ clock });
+  const log: number[] = [];
+  scheduler.every("tick", 10, () => void log.push(clock.now()));
+  clock.advance(4);
+  scheduler.pause("tick");
+  scheduler.resume("tick");
+  clock.advance(26);
+  assert.deepEqual(log, [10, 20, 30]);
+});

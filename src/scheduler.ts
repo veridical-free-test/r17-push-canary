@@ -70,7 +70,15 @@ export class Scheduler {
     const held = this.paused.get(name);
     if (held === undefined) return false;
     this.paused.delete(name);
-    this.once(name, held.leftMs, held.task);
+    const { task, intervalMs, leftMs } = held;
+    if (intervalMs === undefined) {
+      this.once(name, leftMs, task);
+    } else {
+      this.once(name, leftMs, () => {
+        this.every(name, intervalMs, task);
+        return task();
+      });
+    }
     return true;
   }
 
