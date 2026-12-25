@@ -49,3 +49,24 @@ export function backoffDelay(attempt: number, options: BackoffOptions = defaultB
     }
   }
 }
+
+/**
+ * Delay the server asked for in a Retry-After header: a number of seconds or an HTTP date.
+ * Falls back to the usual backoff when the header is missing or cannot be read.
+ */
+export function retryAfterDelay(
+  header: string | undefined,
+  attempt: number,
+  now: number,
+  options: BackoffOptions = defaultBackoff,
+): number {
+  const value = header?.trim() ?? "";
+  if (/^\d+$/.test(value)) {
+    return Math.min(Number(value), options.maxMs);
+  }
+  const date = Date.parse(value);
+  if (Number.isNaN(date)) {
+    return backoffDelay(attempt, options);
+  }
+  return Math.min(Math.max(date - now, 0), options.maxMs);
+}
