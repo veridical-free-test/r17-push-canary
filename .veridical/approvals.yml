@@ -1,5 +1,5 @@
 version: 1
-mode: observe
+mode: enforce
 preset: balanced
 rules:
   - purpose: "The queue also needs a person who did not write the change."
