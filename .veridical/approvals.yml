@@ -1,0 +1,9 @@
+version: 1
+mode: observe
+preset: balanced
+rules:
+  - purpose: "The queue also needs a person who did not write the change."
+    paths: ["src/queue.ts"]
+    verdict:
+      ship: comments
+      seats: [{ count: 1, from: [humans, "!pr/authors"] }]
