@@ -40,3 +40,22 @@ test("a cancelled job does not run", async () => {
   await queue.runDue();
   assert.equal(runs, 0);
 });
+
+test("puts a dead letter back in the queue", async () => {
+  const clock = new ManualClock();
+  let broken = true;
+  const queue = new JobQueue<string>({
+    clock,
+    maxAttempts: 1,
+    handler: () => {
+      if (broken) throw new Error("nope");
+    },
+  });
+  const id = queue.enqueue("a");
+  await queue.runDue();
+  assert.equal(queue.deadLetters().length, 1);
+  broken = false;
+  assert.equal(queue.retryDead(id), true);
+  assert.deepEqual(await queue.drain(), { succeeded: 1, retried: 0, failed: 0 });
+  assert.equal(queue.size, 0);
+});
