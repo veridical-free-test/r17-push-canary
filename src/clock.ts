@@ -58,6 +58,11 @@ export class ManualClock implements Clock {
     this.current = target;
   }
 
+  /** How many timers are still waiting to fire. */
+  get pendingTimers(): number {
+    return this.timers.size;
+  }
+
   private earliest(limit: number): [number, PendingTimer] | undefined {
     let best: [number, PendingTimer] | undefined;
     for (const entry of this.timers) {
