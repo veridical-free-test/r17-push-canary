@@ -54,9 +54,8 @@ export class JobQueue<T> {
   /** Removes a job that has not started yet. */
   cancel(id: number): boolean {
     const index = this.pending.findIndex((job) => job.id === id);
-    if (index === -1) return false;
     this.pending.splice(index, 1);
-    return true;
+    return index !== -1;
   }
 
   get size(): number {
