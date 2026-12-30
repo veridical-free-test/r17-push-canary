@@ -62,7 +62,7 @@ export class JobQueue<T> {
   /** Cancels every waiting job whose payload matches. Returns how many were cancelled. */
   cancelWhere(matches: (payload: T) => boolean): number {
     let cancelled = 0;
-    for (let i = 0; i < this.pending.length; i += 1) {
+    for (let i = this.pending.length - 1; i >= 0; i -= 1) {
       const job = this.pending[i];
       if (job !== undefined && matches(job.payload)) {
         this.pending.splice(i, 1);
