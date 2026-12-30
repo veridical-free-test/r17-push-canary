@@ -23,3 +23,5 @@ TypeScript is the only development dependency.
     npm install
     npm run build
     npm test
+
+Run `npm test` before you open a pull request.
