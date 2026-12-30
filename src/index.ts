@@ -15,3 +15,4 @@ export {
 } from "./queue.js";
 export { RateLimiter, type RateLimiterOptions } from "./rateLimiter.js";
 export { Scheduler, type SchedulerOptions, type Task } from "./scheduler.js";
+export { Batcher, type BatcherOptions } from "./batcher.js";
